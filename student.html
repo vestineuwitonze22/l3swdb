@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Portal – BULINGA TSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#00c896;--green-d:#00a07a;--blue:#1a3a5c;--blue-l:#2456a4;
+  --bg:#0a1628;--bg2:#0f1f38;--card:#132035;--card2:#162540;
+  --border:#1e3250;--text:#e8f0fe;--muted:#7a9cc4;--white:#fff;
+  --red:#ff4d6d;--yellow:#ffd166;--purple:#a78bfa;--orange:#fb923c;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo .school{font-size:.95rem;font-weight:800;color:var(--white)}
+.sidebar-logo .role-badge{display:inline-block;margin-top:4px;padding:2px 10px;background:rgba(0,200,150,.15);border:1px solid rgba(0,200,150,.3);border-radius:20px;font-size:.7rem;color:var(--green);font-family:'JetBrains Mono',monospace}
+.nav-section{padding:16px 12px 8px;font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.87rem;font-weight:600;color:var(--muted);transition:all .18s;margin:2px 8px}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:rgba(0,200,150,.12);color:var(--green);border-left:3px solid var(--green);margin-left:5px}
+.nav-item .icon{font-size:1.1rem;width:22px;text-align:center}
+.sidebar-user{padding:16px 20px;border-top:1px solid var(--border);margin-top:auto}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue-l));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.user-name{font-size:.82rem;font-weight:700;color:var(--white)}
+.user-id{font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-size:1.2rem;font-weight:800;color:var(--white)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.notif-btn{background:var(--bg2);border:1px solid var(--border);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:1rem}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%}
+.logout-btn{padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.8rem;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+.content{padding:32px;flex:1;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE sections */
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;opacity:.12}
+.stat-card.green::before{background:var(--green)}
+.stat-card.blue::before{background:var(--blue-l)}
+.stat-card.yellow::before{background:var(--yellow)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-num{font-size:2rem;font-weight:800;color:var(--white);margin:8px 0 4px}
+.stat-label{font-size:.78rem;color:var(--muted)}
+.stat-icon{font-size:1.6rem;margin-bottom:4px}
+
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-hdr h2{font-size:1.1rem;font-weight:700;color:var(--white)}
+.btn-sm{padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Sora',sans-serif;border:none}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{background:var(--green-d)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+
+/* COURSE CARDS */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.course-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.4);border-color:var(--green)}
+.course-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.course-body{padding:16px}
+.course-subject{font-size:.7rem;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.course-title{font-size:.97rem;font-weight:700;color:var(--white);margin-bottom:6px}
+.course-teacher{font-size:.78rem;color:var(--muted);margin-bottom:12px}
+.progress-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-d));border-radius:3px;transition:width .6s ease}
+.progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:5px}
+
+/* MATERIAL LIST */
+.material-list{display:flex;flex-direction:column;gap:10px}
+.material-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:16px;transition:border-color .2s}
+.material-item:hover{border-color:var(--green)}
+.mat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.mat-icon.pdf{background:rgba(255,77,109,.12)}
+.mat-icon.video{background:rgba(167,139,250,.12)}
+.mat-icon.doc{background:rgba(0,200,150,.12)}
+.mat-info{flex:1}
+.mat-name{font-size:.9rem;font-weight:600;color:var(--white)}
+.mat-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+.btn-dl{padding:6px 14px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);border-radius:7px;color:var(--green);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Sora',sans-serif}
+.btn-dl:hover{background:rgba(0,200,150,.2)}
+
+/* ASSIGNMENT */
+.assign-list{display:flex;flex-direction:column;gap:12px}
+.assign-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:border-color .2s}
+.assign-card:hover{border-color:var(--blue-l)}
+.assign-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.assign-title{font-size:.95rem;font-weight:700;color:var(--white)}
+.assign-course{font-size:.75rem;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700}
+.badge-pending{background:rgba(255,209,102,.12);color:var(--yellow);border:1px solid rgba(255,209,102,.3)}
+.badge-submitted{background:rgba(0,200,150,.12);color:var(--green);border:1px solid rgba(0,200,150,.3)}
+.badge-graded{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
+.badge-late{background:rgba(255,77,109,.12);color:var(--red);border:1px solid rgba(255,77,109,.3)}
+.assign-due{font-size:.78rem;color:var(--muted);margin-bottom:12px}
+.assign-due span{color:var(--yellow)}
+.submit-area{background:var(--bg2);border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;font-size:.82rem;color:var(--muted);cursor:pointer;transition:all .2s;margin-top:10px}
+.submit-area:hover{border-color:var(--green);color:var(--green)}
+.grade-box{background:var(--bg2);border-radius:10px;padding:12px;margin-top:10px}
+.grade-score{font-size:1.5rem;font-weight:800;color:var(--green)}
+.grade-feedback{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+/* REPORT */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.report-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.report-card h3{font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:14px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:.82rem}
+.bar-label{width:120px;color:var(--muted);text-align:right;font-size:.78rem}
+.bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.bar-pct{width:36px;color:var(--text);font-weight:700;font-size:.78rem}
+.grade-table{width:100%;border-collapse:collapse}
+.grade-table th{text-align:left;padding:8px 12px;font-size:.73rem;color:var(--muted);border-bottom:1px solid var(--border);text-transform:uppercase}
+.grade-table td{padding:10px 12px;font-size:.83rem;border-bottom:1px solid var(--border)}
+.grade-table tr:last-child td{border-bottom:none}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:32px;width:min(560px,92vw);max-height:80vh;overflow-y:auto;animation:popIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:8px}
+.modal-sub{font-size:.84rem;color:var(--muted);margin-bottom:20px}
+textarea{width:100%;padding:12px;background:var(--bg2);border:2px solid var(--border);border-radius:10px;color:var(--text);font-family:'Sora',sans-serif;font-size:.87rem;resize:vertical;outline:none;min-height:100px;transition:border-color .2s}
+textarea:focus{border-color:var(--green)}
+.modal-actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--green);color:#000;font-weight:700;padding:12px 22px;border-radius:12px;font-size:.87rem;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .report-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="school">🏫 BULINGA TSS</div>
+    <span class="role-badge">STUDENT PORTAL</span>
+  </div>
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">🏠</span>Dashboard</div>
+  <div class="nav-item" onclick="showPage('courses',this)"><span class="icon">📚</span>My Courses</div>
+  <div class="nav-item" onclick="showPage('materials',this)"><span class="icon">📂</span>Materials</div>
+  <div class="nav-section">Learning</div>
+  <div class="nav-item" onclick="showPage('assignments',this)"><span class="icon">📝</span>Assignments</div>
+  <div class="nav-item" onclick="showPage('corrections',this)"><span class="icon">✅</span>Corrections</div>
+  <div class="nav-section">Progress</div>
+  <div class="nav-item" onclick="showPage('report',this)"><span class="icon">📊</span>My Report</div>
+  <div class="sidebar-user">
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">👨‍🎓</div>
+      <div>
+        <div class="user-name" id="userName">Student</div>
+        <div class="user-id" id="userId2">STU-2024-001</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ========== DASHBOARD ========== -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card green"><div class="stat-icon">📚</div><div class="stat-num">6</div><div class="stat-label">Enrolled Courses</div></div>
+        <div class="stat-card blue"><div class="stat-icon">📝</div><div class="stat-num">3</div><div class="stat-label">Pending Assignments</div></div>
+        <div class="stat-card yellow"><div class="stat-icon">✅</div><div class="stat-num">12</div><div class="stat-label">Completed Tasks</div></div>
+        <div class="stat-card purple"><div class="stat-icon">⭐</div><div class="stat-num">78%</div><div class="stat-label">Overall Score</div></div>
+      </div>
+
+      <div class="section-hdr">
+        <h2>📅 Recent Assignments Due</h2>
+        <button class="btn-sm btn-outline" onclick="showPage('assignments',document.querySelectorAll('.nav-item')[3])">View All</button>
+      </div>
+      <div class="assign-list">
+        <div class="assign-card">
+          <div class="assign-top">
+            <div><div class="assign-title">Network Topology Diagram</div><div class="assign-course">Computer Networks</div></div>
+            <span class="badge badge-pending">Pending</span>
+          </div>
+          <div class="assign-due">Due: <span>Tomorrow, May 15 2025</span></div>
+        </div>
+        <div class="assign-card">
+          <div class="assign-top">
+            <div><div class="assign-title">Algorithm Flowchart Task</div><div class="assign-course">Programming Fundamentals</div></div>
+            <span class="badge badge-graded">Graded ✓</span>
+          </div>
+          <div class="assign-due">Submitted: May 10 2025</div>
+        </div>
+      </div>
+
+      <div class="section-hdr" style="margin-top:28px">
+        <h2>📂 Latest Materials</h2>
+      </div>
+      <div class="material-list">
+        <div class="material-item">
+          <div class="mat-icon pdf">📄</div>
+          <div class="mat-info"><div class="mat-name">Introduction to Networking – Chapter 3</div><div class="mat-meta">PDF • Computer Networks • Uploaded 2 days ago</div></div>
+          <button class="btn-dl">⬇ View</button>
+        </div>
+        <div class="material-item">
+          <div class="mat-icon video">🎬</div>
+          <div class="mat-info"><div class="mat-name">How Loops Work – Video Tutorial</div><div class="mat-meta">Video • Programming • Uploaded today</div></div>
+          <button class="btn-dl">▶ Watch</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== COURSES ========== -->
+    <div class="page-section" id="page-courses">
+      <div class="section-hdr"><h2>📚 My Enrolled Courses</h2></div>
+      <div class="course-grid" id="courseGrid"></div>
+    </div>
+
+    <!-- ========== MATERIALS ========== -->
+    <div class="page-section" id="page-materials">
+      <div class="section-hdr">
+        <h2>📂 Course Materials</h2>
+        <select id="matFilter" style="padding:7px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Sora',sans-serif;font-size:.8rem" onchange="filterMaterials()">
+          <option value="">All Courses</option>
+          <option value="Networks">Computer Networks</option>
+          <option value="Programming">Programming</option>
+          <option value="Math">Mathematics</option>
+          <option value="English">English</option>
+        </select>
+      </div>
+      <div class="material-list" id="materialList"></div>
+    </div>
+
+    <!-- ========== ASSIGNMENTS ========== -->
+    <div class="page-section" id="page-assignments">
+      <div class="section-hdr"><h2>📝 Assignments</h2></div>
+      <div class="assign-list" id="assignList"></div>
+    </div>
+
+    <!-- ========== CORRECTIONS ========== -->
+    <div class="page-section" id="page-corrections">
+      <div class="section-hdr"><h2>✅ Corrections & Feedback</h2></div>
+      <div class="assign-list" id="correctionList"></div>
+    </div>
+
+    <!-- ========== REPORT ========== -->
+    <div class="page-section" id="page-report">
+      <div class="section-hdr"><h2>📊 My Academic Report</h2></div>
+      <div class="report-grid">
+        <div class="report-card">
+          <h3>Performance per Subject</h3>
+          <div class="bar-row"><div class="bar-label">Computer Networks</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--green)"></div></div><div class="bar-pct">82%</div></div>
+          <div class="bar-row"><div class="bar-label">Programming</div><div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--blue-l)"></div></div><div class="bar-pct">76%</div></div>
+          <div class="bar-row"><div class="bar-label">Mathematics</div><div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--yellow)"></div></div><div class="bar-pct">68%</div></div>
+          <div class="bar-row"><div class="bar-label">English</div><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--purple)"></div></div><div class="bar-pct">90%</div></div>
+          <div class="bar-row"><div class="bar-label">Entrepreneurship</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--orange)"></div></div><div class="bar-pct">72%</div></div>
+        </div>
+        <div class="report-card">
+          <h3>Assignment Summary</h3>
+          <table class="grade-table">
+            <thead><tr><th>Assignment</th><th>Subject</th><th>Score</th><th>Grade</th></tr></thead>
+            <tbody>
+              <tr><td>Flowchart Task</td><td>Programming</td><td>18/20</td><td style="color:var(--green)">A</td></tr>
+              <tr><td>OSI Model Quiz</td><td>Networks</td><td>15/20</td><td style="color:var(--blue-l)">B+</td></tr>
+              <tr><td>Essay Writing</td><td>English</td><td>19/20</td><td style="color:var(--green)">A+</td></tr>
+              <tr><td>Algebra Test</td><td>Mathematics</td><td>13/20</td><td style="color:var(--yellow)">B</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="report-card">
+        <h3>📋 Term Summary</h3>
+        <div style="display:flex;gap:32px;flex-wrap:wrap;margin-top:8px">
+          <div><div style="font-size:1.8rem;font-weight:800;color:var(--green)">78%</div><div style="font-size:.8rem;color:var(--muted)">Overall Average</div></div>
+          <div><div style="font-size:1.8rem;font-weight:800;color:var(--purple)">B+</div><div style="font-size:.8rem;color:var(--muted)">Overall Grade</div></div>
+          <div><div style="font-size:1.8rem;font-weight:800;color:var(--yellow)">12/15</div><div style="font-size:.8rem;color:var(--muted)">Assignments Done</div></div>
+          <div><div style="font-size:1.8rem;font-weight:800;color:var(--orange)">94%</div><div style="font-size:.8rem;color:var(--muted)">Attendance</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-bg" id="submitModal">
+  <div class="modal">
+    <div class="modal-title">📤 Submit Assignment</div>
+    <div class="modal-sub" id="modalSubtitle">Upload your work below</div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label style="font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px">Your Answer / Description</label>
+      <textarea id="submitText" placeholder="Type your answer or describe what you are submitting..."></textarea>
+    </div>
+    <div class="submit-area" id="fileDropZone" onclick="document.getElementById('fileInput').click()">
+      📎 Click to attach a file (PDF, Word, Image)<br/><small>Max 10MB</small>
+    </div>
+    <input type="file" id="fileInput" style="display:none" onchange="handleFile(this)"/>
+    <div id="fileChosen" style="margin-top:8px;font-size:.78rem;color:var(--green);display:none"></div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-green" onclick="submitAssign()">Submit →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- DATA ----
+const COURSES = [
+  {id:1,title:'Computer Networks',teacher:'Mr. HABIMANA Eric',emoji:'🌐',color:'#00c896',progress:65,subject:'Networks'},
+  {id:2,title:'Programming Fundamentals',teacher:'Mrs. UWIMANA Grace',emoji:'💻',color:'#a78bfa',progress:80,subject:'Programming'},
+  {id:3,title:'Mathematics S4',teacher:'Mr. NZEYIMANA Paul',emoji:'📐',color:'#ffd166',progress:55,subject:'Math'},
+  {id:4,title:'English Language',teacher:'Mrs. INGABIRE Alice',emoji:'📖',color:'#fb923c',progress:90,subject:'English'},
+  {id:5,title:'Entrepreneurship',teacher:'Mr. BIZIMANA Denis',emoji:'💡',color:'#2456a4',progress:70,subject:'Entrepreneurship'},
+  {id:6,title:'ICT Fundamentals',teacher:'Mrs. UWIMANA Grace',emoji:'🖥️',color:'#ff4d6d',progress:75,subject:'ICT'},
+];
+
+const MATERIALS = [
+  {name:'Intro to Networking – Ch.1',course:'Computer Networks',type:'pdf',icon:'📄',iconClass:'pdf',size:'2.4 MB',date:'May 12 2025',subject:'Networks'},
+  {name:'OSI Model Explained',course:'Computer Networks',type:'pdf',icon:'📄',iconClass:'pdf',size:'1.8 MB',date:'May 10 2025',subject:'Networks'},
+  {name:'How Loops Work – Video',course:'Programming',type:'video',icon:'🎬',iconClass:'video',size:'45 MB',date:'May 14 2025',subject:'Programming'},
+  {name:'Python Basics PDF',course:'Programming',type:'pdf',icon:'📄',iconClass:'pdf',size:'3.1 MB',date:'May 8 2025',subject:'Programming'},
+  {name:'Algebra Chapter 5',course:'Mathematics',type:'doc',icon:'📝',iconClass:'doc',size:'1.2 MB',date:'May 7 2025',subject:'Math'},
+  {name:'Essay Writing Guide',course:'English Language',type:'doc',icon:'📝',iconClass:'doc',size:'900 KB',date:'May 5 2025',subject:'English'},
+  {name:'Business Plan Template',course:'Entrepreneurship',type:'doc',icon:'📝',iconClass:'doc',size:'1.5 MB',date:'May 3 2025',subject:'Entrepreneurship'},
+];
+
+const ASSIGNMENTS = [
+  {id:1,title:'Network Topology Diagram',course:'Computer Networks',due:'May 15 2025',status:'pending',desc:'Draw and explain a star and mesh topology. Label all components clearly.'},
+  {id:2,title:'Algorithm Flowchart Task',course:'Programming',due:'May 10 2025',status:'graded',score:'18/20',grade:'A',feedback:'Excellent work! Your flowchart was clear and logic was correct. Minor: add more detail in the decision branch.'},
+  {id:3,title:'OSI Model Quiz',course:'Computer Networks',due:'May 8 2025',status:'graded',score:'15/20',grade:'B+',feedback:'Good understanding of the layers. Review the Data Link layer functions.'},
+  {id:4,title:'Essay: Future of Technology',course:'English Language',due:'May 18 2025',status:'submitted',desc:'Write a 500-word essay on how technology will change Rwanda in 10 years.'},
+  {id:5,title:'Algebra Problem Set 5',course:'Mathematics',due:'May 20 2025',status:'pending',desc:'Solve exercises 1–20 in Chapter 5. Show all working steps.'},
+  {id:6,title:'Business Plan Draft',course:'Entrepreneurship',due:'May 22 2025',status:'pending',desc:'Draft a one-page business plan for a small tech business in your community.'},
+];
+
+// ---- INIT ----
+window.onload = () => {
+  const user = JSON.parse(localStorage.getItem('lms_user') || '{}');
+  if (!user.name) { window.location.href='index.html'; return; }
+  document.getElementById('userName').textContent = user.name;
+  document.getElementById('userId2').textContent = user.id;
+  document.getElementById('userAvatar').textContent = user.avatar || '👨‍🎓';
+  renderCourses(); renderMaterials(); renderAssignments(); renderCorrections();
+};
+
+function renderCourses() {
+  document.getElementById('courseGrid').innerHTML = COURSES.map(c => `
+    <div class="course-card" onclick="showToast('Opening ${c.title}...')">
+      <div class="course-thumb" style="background:linear-gradient(135deg,${c.color}22,${c.color}44)">${c.emoji}</div>
+      <div class="course-body">
+        <div class="course-subject">${c.subject}</div>
+        <div class="course-title">${c.title}</div>
+        <div class="course-teacher">👩‍🏫 ${c.teacher}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${c.progress}%"></div></div>
+        <div class="progress-label"><span>Progress</span><span>${c.progress}%</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMaterials(filter='') {
+  const list = filter ? MATERIALS.filter(m=>m.subject===filter) : MATERIALS;
+  document.getElementById('materialList').innerHTML = list.map(m=>`
+    <div class="material-item">
+      <div class="mat-icon ${m.iconClass}">${m.icon}</div>
+      <div class="mat-info">
+        <div class="mat-name">${m.name}</div>
+        <div class="mat-meta">${m.type.toUpperCase()} • ${m.course} • ${m.size} • ${m.date}</div>
+      </div>
+      <button class="btn-dl" onclick="showToast('Downloading: ${m.name}')">⬇ ${m.type==='video'?'Watch':'Download'}</button>
+    </div>`).join('');
+}
+
+function filterMaterials() {
+  const v = document.getElementById('matFilter').value;
+  const map = {'Networks':'Networks','Programming':'Programming','Math':'Math','English':'English'};
+  renderMaterials(map[v]||'');
+}
+
+function renderAssignments() {
+  document.getElementById('assignList').innerHTML = ASSIGNMENTS.map(a=>`
+    <div class="assign-card">
+      <div class="assign-top">
+        <div><div class="assign-title">${a.title}</div><div class="assign-course">${a.course}</div></div>
+        <span class="badge badge-${a.status}">${
+          a.status==='pending'?'⏳ Pending':
+          a.status==='submitted'?'📤 Submitted':
+          a.status==='graded'?'✅ Graded':
+          '⚠ Late'}</span>
+      </div>
+      <div class="assign-due">Due: <span>${a.due}</span></div>
+      ${a.desc?`<div style="font-size:.82rem;color:var(--muted);line-height:1.6">${a.desc}</div>`:''}
+      ${a.status==='pending'?`<div class="submit-area" onclick="openSubmit(${a.id},'${a.title}')">📤 Click to Submit Your Work</div>`:''}
+      ${a.status==='submitted'?`<div style="padding:10px;background:rgba(0,200,150,.08);border-radius:8px;font-size:.8rem;color:var(--green);margin-top:8px">✅ Submitted – awaiting correction</div>`:''}
+    </div>`).join('');
+}
+
+function renderCorrections() {
+  const graded = ASSIGNMENTS.filter(a=>a.status==='graded');
+  document.getElementById('correctionList').innerHTML = graded.map(a=>`
+    <div class="assign-card">
+      <div class="assign-top">
+        <div><div class="assign-title">${a.title}</div><div class="assign-course">${a.course}</div></div>
+        <span class="badge badge-graded">✅ Graded</span>
+      </div>
+      <div class="grade-box">
+        <div class="grade-score">${a.score} <span style="font-size:1rem;color:var(--purple)">(${a.grade})</span></div>
+        <div class="grade-feedback">💬 Teacher Feedback: ${a.feedback}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ---- NAV ----
+function showPage(name, el) {
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = {
+    dashboard:'Dashboard',courses:'My Courses',materials:'Materials',
+    assignments:'Assignments',corrections:'Corrections & Feedback',report:'My Report'
+  }[name]||name;
+}
+
+// ---- SUBMIT MODAL ----
+let currentAssignId = null;
+function openSubmit(id, title) {
+  currentAssignId = id;
+  document.getElementById('modalSubtitle').textContent = title;
+  document.getElementById('submitText').value='';
+  document.getElementById('fileChosen').style.display='none';
+  document.getElementById('submitModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('submitModal').classList.remove('open'); }
+function handleFile(input) {
+  if(input.files[0]){
+    document.getElementById('fileChosen').textContent='📎 '+input.files[0].name;
+    document.getElementById('fileChosen').style.display='block';
+  }
+}
+function submitAssign() {
+  const txt = document.getElementById('submitText').value.trim();
+  if(!txt && !document.getElementById('fileInput').files[0]){ alert('Please write your answer or attach a file.'); return; }
+  const a = ASSIGNMENTS.find(x=>x.id===currentAssignId);
+  if(a) a.status='submitted';
+  renderAssignments();
+  closeModal();
+  showToast('Assignment submitted successfully! ✅');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function logout(){ localStorage.clear(); window.location.href='index.html'; }
+</script>
+</body>
+</html>

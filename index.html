@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>BULINGA TSS | Integrated Learning Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: #0a1628;
+      color: #e8f0fe;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* LOGIN CONTAINER */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 10% 30%, #0c1a2f, #030617);
+    }
+
+    .login-card {
+      max-width: 1180px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-left {
+      flex: 1.2;
+      background: linear-gradient(135deg, #00b894, #1e3799);
+      padding: 48px 32px;
+      color: white;
+    }
+
+    .login-left .logo {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 32px;
+    }
+
+    .login-left h1 {
+      font-size: 42px;
+      margin-bottom: 18px;
+    }
+
+    .login-left ul {
+      margin-top: 28px;
+      list-style: none;
+    }
+
+    .login-left li {
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .login-right {
+      flex: 1;
+      background: #132035;
+      padding: 48px 32px;
+    }
+
+    .role-buttons {
+      display: flex;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: #1e3250;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Sora', sans-serif;
+    }
+
+    .role-btn.active {
+      background: #00c896;
+      color: #000;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 12px 0;
+      background: #0f1f38;
+      border: 2px solid #1e3250;
+      border-radius: 14px;
+      color: white;
+      font-size: 0.9rem;
+      font-family: 'Sora', sans-serif;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #00c896;
+    }
+
+    .login-btn {
+      background: #00c896;
+      color: #000;
+      font-weight: 700;
+      padding: 14px;
+      width: 100%;
+      border: none;
+      border-radius: 30px;
+      font-size: 1rem;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+
+    .demo-creds {
+      margin-top: 24px;
+      background: #0f1f38;
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+    }
+
+    /* DASHBOARD LAYOUT (shared) */
+    .app-dashboard {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #132035;
+      border-right: 1px solid #1e3250;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      overflow-y: auto;
+      transition: transform 0.2s;
+      z-index: 100;
+    }
+
+    .main-area {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #132035;
+      border-bottom: 1px solid #1e3250;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .page-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #1e3250;
+      padding: 8px 18px;
+      border-radius: 30px;
+      color: #7a9cc4;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      border-color: #ff4d6d;
+      color: #ff4d6d;
+    }
+
+    .content {
+      padding: 28px;
+      animation: fade 0.25s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    /* cards grids */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: #132035;
+      border: 1px solid #1e3250;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .course-grid, .student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .course-card, .student-card {
+      background: #132035;
+      border-radius: 20px;
+      border: 1px solid #1e3250;
+      padding: 16px;
+      transition: 0.2s;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #1e3250;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      background: #00c896;
+      height: 100%;
+      width: 0%;
+    }
+
+    .material-list, .assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .material-item, .assign-card {
+      background: #132035;
+      border: 1px solid #1e3250;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-pending { background: rgba(255,209,102,0.12); color: #ffd166;}
+    .badge-submitted { background: rgba(0,200,150,0.12); color: #00c896;}
+    .badge-graded { background: rgba(167,139,250,0.12); color: #a78bfa;}
+
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+    }
+
+    .btn-green { background: #00c896; color: #000; }
+    .btn-yellow { background: #ffd166; color: #000; }
+    .btn-outline { background: transparent; border: 1px solid #1e3250; color: #7a9cc4;}
+
+    .upload-zone {
+      background: #0f1f38;
+      border: 2px dashed #1e3250;
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #162540;
+      border-radius: 28px;
+      padding: 28px;
+      width: 90%;
+      max-width: 520px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #00c896;
+      color: #000;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: bold;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 800px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      margin: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #7a9cc4;
+    }
+    .nav-item.active, .nav-item:hover { background: #0f1f38; color: #e8f0fe; }
+    .sidebar-logo { padding: 24px 20px; border-bottom: 1px solid #1e3250; }
+    .role-tag { font-size: 0.7rem; background: rgba(0,200,150,0.2); display: inline-block; padding: 2px 12px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="loginContainer" class="login-container">
+  <div class="login-card">
+    <div class="login-left">
+      <div class="logo">🏫 BULINGA TSS</div>
+      <h1>Your Digital Learning Space</h1>
+      <p>Access courses, materials, assignments and track progress.</p>
+      <ul>
+        <li>📘 Access materials anytime</li>
+        <li>📬 Submit assignments online</li>
+        <li>📊 Track real-time progress</li>
+        <li>👩‍🏫 Teachers manage resources & grading</li>
+      </ul>
+    </div>
+    <div class="login-right">
+      <h2>Welcome Back</h2>
+      <p style="margin-bottom: 10px;">Sign in to your portal</p>
+      <div class="role-buttons">
+        <button id="loginStudentBtn" class="role-btn active" onclick="setLoginRole('student')">🎓 Student</button>
+        <button id="loginTeacherBtn" class="role-btn" onclick="setLoginRole('teacher')">👩‍🏫 Teacher</button>
+      </div>
+      <input type="text" id="loginUsername" placeholder="Enter ID">
+      <input type="password" id="loginPassword" placeholder="Password">
+      <button class="login-btn" onclick="handleLogin()">Sign In →</button>
+      <div class="demo-creds">
+        <p><b>Student:</b> STU-001 / 1234</p>
+        <p><b>Teacher:</b> TCH-001 / teacher123</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD APP (shared) -->
+<div id="appDashboard" class="app-dashboard">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="page-title" id="dynamicPageTitle">Dashboard</div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="content" id="dynamicContent"></div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast"></div>
+<div id="globalModal" class="modal-bg"><div class="modal" id="modalInner"></div></div>
+
+<script>
+  // ---------- GLOBAL DATA (shared between teacher & student) ----------
+  let currentRole = null;         // 'student' or 'teacher'
+  let currentUser = { id: '', name: '', avatar: '' };
+
+  // Core data models
+  let courses = [
+    { id: 1, title: "Computer Networks", teacher: "Mr. HABIMANA Eric", subject: "Networks", emoji: "🌐", progress: 68, color: "#00c896" },
+    { id: 2, title: "Programming Fundamentals", teacher: "Mrs. UWIMANA Grace", subject: "Programming", emoji: "💻", progress: 74, color: "#a78bfa" },
+    { id: 3, title: "Mathematics S4", teacher: "Mr. NZEYIMANA Paul", subject: "Math", emoji: "📐", progress: 60, color: "#ffd166" },
+    { id: 4, title: "English Language", teacher: "Mrs. INGABIRE Alice", subject: "English", emoji: "📖", progress: 88, color: "#fb923c" },
+    { id: 5, title: "Entrepreneurship", teacher: "Mr. BIZIMANA Denis", subject: "Entrepreneurship", emoji: "💡", progress: 72, color: "#2456a4" }
+  ];
+
+  let materials = [
+    { id: "m1", title: "Intro to Networking – Ch.1", course: "Computer Networks", type: "PDF", size: "2.1 MB", date: "May 12 2025" },
+    { id: "m2", title: "Python Basics - Loops", course: "Programming Fundamentals", type: "Video", size: "48 MB", date: "May 14 2025" },
+    { id: "m3", title: "Algebra Chapter 5", course: "Mathematics S4", type: "PDF", size: "1.5 MB", date: "May 9 2025" },
+    { id: "m4", title: "Essay Writing Guide", course: "English Language", type: "DOC", size: "900 KB", date: "May 7 2025" }
+  ];
+
+  let assignments = [
+    { id: "a1", title: "Network Topology Diagram", course: "Computer Networks", due: "May 15 2025", totalPoints: 20, instructions: "Draw and explain star & mesh topology." },
+    { id: "a2", title: "Algorithm Flowchart", course: "Programming Fundamentals", due: "May 20 2025", totalPoints: 20, instructions: "Create a flowchart for a grade calculator." },
+    { id: "a3", title: "Essay: Future of Technology", course: "English Language", due: "May 18 2025", totalPoints: 20, instructions: "500-word essay on tech in Rwanda." },
+    { id: "a4", title: "Algebra Problem Set", course: "Mathematics S4", due: "May 22 2025", totalPoints: 20, instructions: "Solve exercises 1-15." }
+  ];
+
+  let submissions = []; // { id, assignmentId, studentId, studentName, content, file, status, grade, feedback, submittedAt }
+
+  // Helper to generate mock initial submissions & grades for demo
+  function initSubmissions() {
+    if (submissions.length === 0) {
+      submissions.push({ id: "sub1", assignmentId: "a2", studentId: "STU-001", studentName: "MUGISHA Jean", content: "Flowchart attached as image.", file: "flowchart.png", status: "graded", grade: 17, feedback: "Excellent logic! Minor improvement in decision box.", submittedAt: "May 10 2025" });
+      submissions.push({ id: "sub2", assignmentId: "a3", studentId: "STU-001", studentName: "MUGISHA Jean", content: "Rwanda will become a digital hub by 2035.", file: "", status: "submitted", grade: null, feedback: "", submittedAt: "May 13 2025" });
+      submissions.push({ id: "sub3", assignmentId: "a1", studentId: "STU-001", studentName: "MUGISHA Jean", content: "Diagram drawn on paper, scanned.", file: "topology.pdf", status: "pending", grade: null, feedback: "", submittedAt: "" });
+    }
+  }
+  initSubmissions();
+
+  const studentId = "STU-001";
+  const studentName = "MUGISHA Jean";
+
+  // helper to get student submissions
+  function getStudentSubmissions() { return submissions.filter(s => s.studentId === studentId); }
+  function getPendingSubmissionsCount() { return submissions.filter(s => s.studentId === studentId && s.status === "submitted" && !s.grade).length; }
+
+  // teacher view helpers
+  function getPendingGradingCount() { return submissions.filter(s => s.status === "submitted" && !s.grade).length; }
+
+  // ---------- UI RENDERING (dynamic role based) ----------
+  let activePage = "dashboard";
+
+  function showToast(msg) {
+    const toast = document.getElementById("toastMsg");
+    toast.innerText = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  function closeModal() { document.getElementById("globalModal").classList.remove("open"); document.getElementById("globalModal").style.display = "none"; }
+  function openModal(contentHtml) {
+    const modalBg = document.getElementById("globalModal");
+    const modalInner = document.getElementById("modalInner");
+    modalInner.innerHTML = contentHtml;
+    modalBg.style.display = "flex";
+    modalBg.classList.add("open");
+  }
+
+  // render sidebar + content
+  function renderDashboard() {
+    if (currentRole === "student") renderStudentSidebar();
+    else renderTeacherSidebar();
+    renderPageContent();
+  }
+
+  function renderStudentSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.innerHTML = `
+      <div class="sidebar-logo"><div class="logo" style="font-weight:800;">🏫 BULINGA TSS</div><span class="role-tag">🎓 STUDENT</span></div>
+      <div class="nav-item ${activePage === 'dashboard' ? 'active' : ''}" data-page="dashboard">🏠 Dashboard</div>
+      <div class="nav-item ${activePage === 'courses' ? 'active' : ''}" data-page="courses">📚 My Courses</div>
+      <div class="nav-item ${activePage === 'materials' ? 'active' : ''}" data-page="materials">📂 Materials</div>
+      <div class="nav-item ${activePage === 'assignments' ? 'active' : ''}" data-page="assignments">📝 Assignments</div>
+      <div class="nav-item ${activePage === 'corrections' ? 'active' : ''}" data-page="corrections">✅ Corrections</div>
+      <div class="nav-item ${activePage === 'report' ? 'active' : ''}" data-page="report">📊 My Report</div>
+      <div style="margin-top: auto; padding: 20px; border-top:1px solid #1e3250;"><div>👤 ${currentUser.name}<br/><small>${currentUser.id}</small></div></div>
+    `;
+    document.querySelectorAll("#sidebar .nav-item").forEach(el => {
+      el.addEventListener("click", (e) => { activePage = el.dataset.page; renderStudentSidebar(); renderPageContent(); });
+    });
+  }
+
+  function renderTeacherSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.innerHTML = `
+      <div class="sidebar-logo"><div class="logo">🏫 BULINGA TSS</div><span class="role-tag">👩‍🏫 TEACHER</span></div>
+      <div class="nav-item ${activePage === 'dashboard' ? 'active' : ''}" data-page="dashboard">📊 Dashboard</div>
+      <div class="nav-item ${activePage === 'students' ? 'active' : ''}" data-page="students">👥 My Students</div>
+      <div class="nav-item ${activePage === 'uploadMaterial' ? 'active' : ''}" data-page="uploadMaterial">📤 Upload Material</div>
+      <div class="nav-item ${activePage === 'manageMaterials' ? 'active' : ''}" data-page="manageMaterials">📂 Manage Materials</div>
+      <div class="nav-item ${activePage === 'createAssignment' ? 'active' : ''}" data-page="createAssignment">📝 Create Assignment</div>
+      <div class="nav-item ${activePage === 'submissions' ? 'active' : ''}" data-page="submissions">📬 Submissions</div>
+      <div class="nav-item ${activePage === 'grading' ? 'active' : ''}" data-page="grading">✍️ Grade & Correct</div>
+      <div class="nav-item ${activePage === 'reports' ? 'active' : ''}" data-page="reports">📊 Class Reports</div>
+      <div style="margin-top: auto; padding: 20px;"><div>👩‍🏫 ${currentUser.name}<br/><small>${currentUser.id}</small></div></div>
+    `;
+    document.querySelectorAll("#sidebar .nav-item").forEach(el => {
+      el.addEventListener("click", () => { activePage = el.dataset.page; renderTeacherSidebar(); renderPageContent(); });
+    });
+  }
+
+  // ---------- CONTENT RENDERING ----------
+  function renderPageContent() {
+    const container = document.getElementById("dynamicContent");
+    const titleEl = document.getElementById("dynamicPageTitle");
+    if (currentRole === "student") {
+      if (activePage === "dashboard") renderStudentDashboard(container, titleEl);
+      else if (activePage === "courses") renderStudentCourses(container, titleEl);
+      else if (activePage === "materials") renderStudentMaterials(container, titleEl);
+      else if (activePage === "assignments") renderStudentAssignments(container, titleEl);
+      else if (activePage === "corrections") renderStudentCorrections(container, titleEl);
+      else if (activePage === "report") renderStudentReport(container, titleEl);
+    } else {
+      if (activePage === "dashboard") renderTeacherDashboard(container, titleEl);
+      else if (activePage === "students") renderTeacherStudents(container, titleEl);
+      else if (activePage === "uploadMaterial") renderUploadMaterial(container, titleEl);
+      else if (activePage === "manageMaterials") renderManageMaterials(container, titleEl);
+      else if (activePage === "createAssignment") renderCreateAssignment(container, titleEl);
+      else if (activePage === "submissions") renderTeacherSubmissions(container, titleEl);
+      else if (activePage === "grading") renderGradingQueue(container, titleEl);
+      else if (activePage === "reports") renderClassReports(container, titleEl);
+    }
+  }
+
+  // ---------- STUDENT PAGES ----------
+  function renderStudentDashboard(container, titleEl) {
+    titleEl.innerText = "Dashboard";
+    const pendingAssign = assignments.filter(a => !submissions.some(s => s.assignmentId === a.id && s.studentId === studentId && (s.status === "submitted" || s.grade))).length;
+    const completedAssign = submissions.filter(s => s.studentId === studentId && s.grade).length;
+    const overallAvg = submissions.filter(s => s.studentId === studentId && s.grade).reduce((acc,cur)=> acc + (cur.grade||0),0) / (submissions.filter(s => s.studentId === studentId && s.grade).length || 1);
+    container.innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-num">${courses.length}</div><div>Courses</div></div>
+        <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-num">${pendingAssign}</div><div>Pending Assignments</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num">${completedAssign}</div><div>Graded Tasks</div></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-num">${Math.round(overallAvg)}%</div><div>Avg Score</div></div>
+      </div>
+      <h3>📅 Latest Assignments</h3>
+      <div class="assign-list">${assignments.slice(0,2).map(a => `<div class="assign-card"><div><strong>${a.title}</strong><br/>${a.course}</div><span class="badge badge-pending">Due ${a.due}</span></div>`).join('')}</div>
+    `;
+  }
+
+  function renderStudentCourses(container, titleEl) {
+    titleEl.innerText = "My Courses";
+    container.innerHTML = `<div class="course-grid">${courses.map(c => `<div class="course-card"><div style="font-size:2rem">${c.emoji}</div><h3>${c.title}</h3><p>${c.teacher}</p><div class="progress-bar"><div class="progress-fill" style="width:${c.progress}%"></div></div><span>${c.progress}% complete</span></div>`).join('')}</div>`;
+  }
+
+  function renderStudentMaterials(container, titleEl) {
+    titleEl.innerText = "Study Materials";
+    container.innerHTML = `<div class="material-list">${materials.map(m => `<div class="material-item"><div>📄 ${m.title}</div><div>${m.course} • ${m.type}</div><button class="btn-sm btn-outline" onclick="showToast('Opening ${m.title}')">View</button></div>`).join('')}</div>`;
+  }
+
+  function renderStudentAssignments(container, titleEl) {
+    titleEl.innerText = "Assignments";
+    const studentSubs = getStudentSubmissions();
+    const list = assignments.map(ass => {
+      const sub = studentSubs.find(s => s.assignmentId === ass.id);
+      let statusBadge = `<span class="badge badge-pending">Not started</span>`;
+      if (sub && sub.status === "submitted") statusBadge = `<span class="badge badge-submitted">Submitted</span>`;
+      if (sub && sub.grade) statusBadge = `<span class="badge badge-graded">Graded: ${sub.grade}/${ass.totalPoints}</span>`;
+      const canSubmit = (!sub || (sub.status !== "submitted" && !sub.grade));
+      return `<div class="assign-card"><div><strong>${ass.title}</strong><br/>${ass.course}<br/><small>Due ${ass.due}</small><p>${ass.instructions}</p></div>${statusBadge}${canSubmit ? `<button class="btn-sm btn-green" onclick="openSubmitAssignment('${ass.id}','${ass.title}','${ass.totalPoints}')">📤 Submit</button>` : ''}</div>`;
+    }).join('');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    container.innerHTML = `<div class="assign-list">${list}</div>`;
+  }
+
+  window.openSubmitAssignment = (assignId, title, maxPoints) => {
+    openModal(`
+      <h3>Submit: ${title}</h3>
+      <textarea id="subContent" rows="4" style="width:100%; background:#0f1f38; border-radius:12px; padding:10px; color:white;" placeholder="Write your answer or description..."></textarea>
+      <div style="margin:10px 0;"><input type="file" id="subFile" style="color:white;"/></div>
+      <div class="modal-actions" style="display:flex;gap:10px;margin-top:16px;"><button class="btn-sm btn-green" onclick="finalizeSubmission('${assignId}')">Submit</button><button class="btn-sm btn-outline" onclick="closeModal()">Cancel</button></div>
+    `);
+  };
+  window.finalizeSubmission = (assignId) => {
+    const content = document.getElementById("subContent")?.value || "No description";
+    const fileInput = document.getElementById("subFile");
+    let fileName = "";
+    if (fileInput.files.length) fileName = fileInput.files[0].name;
+    const existing = submissions.find(s => s.assignmentId === assignId && s.studentId === studentId);
+    if (existing && existing.status !== "pending") { showToast("Already submitted!"); closeModal(); return; }
+    if (existing) {
+      existing.content = content; existing.file = fileName; existing.status = "submitted"; existing.submittedAt = new Date().toDateString();
+    } else {
+      submissions.push({ id: Date.now().toString(), assignmentId: assignId, studentId, studentName: currentUser.name, content, file: fileName, status: "submitted", grade: null, feedback: "", submittedAt: new Date().toDateString() });
+    }
+    showToast("Assignment submitted! Teacher will review.");
+    closeModal();
+    if (activePage === "assignments") renderPageContent();
+  };
+
+  function renderStudentCorrections(container, titleEl) {
+    titleEl.innerText = "Corrections & Feedback";
+    const graded = submissions.filter(s => s.studentId === studentId && s.grade);
+    container.innerHTML = `<div class="assign-list">${graded.map(g => `<div class="assign-card"><strong>${assignments.find(a=>a.id===g.assignmentId)?.title || "Assignment"}</strong><br/>Score: ${g.grade}/20<br/>Feedback: ${g.feedback || "Great work!"}</div>`).join('')}</div>`;
+  }
+
+  function renderStudentReport(container, titleEl) {
+    titleEl.innerText = "My Academic Report";
+    const avgScore = Math.round(submissions.filter(s => s.studentId === studentId && s.grade).reduce((a,b)=>a+b.grade,0) / (submissions.filter(s=>s.studentId===studentId && s.grade).length||1)*5);
+    container.innerHTML = `<div class="stat-grid"><div class="stat-card"><div class="stat-num">${avgScore}%</div><div>Overall Avg</div></div><div class="stat-card"><div class="stat-num">B+</div><div>Grade</div></div></div><p>Performance per subject will display after more assignments.</p>`;
+  }
+
+  // ---------- TEACHER PAGES ----------
+  function renderTeacherDashboard(container, titleEl) {
+    titleEl.innerText = "Teacher Dashboard";
+    container.innerHTML = `<div class="stat-grid"><div class="stat-card"><div class="stat-num">34</div><div>Students</div></div><div class="stat-card"><div class="stat-num">${materials.length}</div><div>Materials</div></div><div class="stat-card"><div class="stat-num">${assignments.length}</div><div>Assignments</div></div><div class="stat-card"><div class="stat-num">${getPendingGradingCount()}</div><div>Pending Grading</div></div></div><h3>Recent Submissions</h3><div class="assign-list">${submissions.filter(s=>s.status==="submitted" && !s.grade).slice(0,2).map(s=>`<div>${s.studentName} - ${assignments.find(a=>a.id===s.assignmentId)?.title} <button class="btn-sm btn-green" onclick="activePage='grading';renderTeacherSidebar();renderPageContent();">Grade</button></div>`).join('')}</div>`;
+  }
+
+  function renderTeacherStudents(container) { container.innerHTML = `<div class="student-grid">${[ {name:"MUGISHA Jean", id:"STU-001"},{name:"UWASE Marie",id:"STU-002"}].map(s=>`<div class="student-card"><strong>${s.name}</strong><br/>${s.id}</div>`).join('')}</div>`; }
+  function renderUploadMaterial(container) {
+    container.innerHTML = `<div><input type="text" id="matTitle" placeholder="Material Title" style="margin-bottom:8px"/><select id="matCourse">${courses.map(c=>`<option>${c.title}</option>`)}</select><div class="upload-zone" onclick="document.getElementById('fakeMatFile').click()">📁 Click to select file</div><input type="file" id="fakeMatFile" style="display:none"/><button class="btn-yellow btn-sm" onclick="uploadNewMaterial()">Upload Material</button></div>`;
+    window.uploadNewMaterial = () => {
+      const title = document.getElementById("matTitle")?.value;
+      const course = document.getElementById("matCourse")?.value;
+      if(!title) return showToast("Title required");
+      materials.push({ id: Date.now().toString(), title, course, type: "Document", size: "1MB", date: new Date().toDateString() });
+      showToast("Material uploaded");
+      activePage = "manageMaterials"; renderTeacherSidebar(); renderPageContent();
+    };
+  }
+  function renderManageMaterials(container) { container.innerHTML = `<div class="material-list">${materials.map((m,i)=>`<div class="material-item">${m.title} (${m.course}) <button class="btn-sm" style="background:#ff4d6d; color:white; border:none;" onclick="deleteMaterial(${i})">Delete</button></div>`).join('')}</div>`; window.deleteMaterial = (idx) => { materials.splice(idx,1); renderManageMaterials(container); showToast("Deleted"); }; }
+  function renderCreateAssignment(container) {
+    container.innerHTML = `<div><input id="assignTitle" placeholder="Title"/><select id="assignCourse">${courses.map(c=>`<option>${c.title}</option>`)}</select><input id="assignDue" type="date" placeholder="Due Date"/><textarea id="assignInstr" placeholder="Instructions"></textarea><button class="btn-green btn-sm" onclick="createNewAssign()">Create Assignment</button></div>`;
+    window.createNewAssign = () => {
+      const title = document.getElementById("assignTitle").value;
+      const course = document.getElementById("assignCourse").value;
+      const due = document.getElementById("assignDue").value;
+      if(!title) return;
+      assignments.push({ id: "a"+Date.now(), title, course, due: new Date(due).toDateString(), totalPoints: 20, instructions: document.getElementById("assignInstr").value });
+      showToast("Assignment published");
+      activePage = "submissions"; renderTeacherSidebar(); renderPageContent();
+    };
+  }
+  function renderTeacherSubmissions(container) {
+    const allSubs = submissions.filter(s => s.status !== "graded");
+    container.innerHTML = `<div class="assign-list">${allSubs.map(s=>`<div class="assign-card">${s.studentName} - ${assignments.find(a=>a.id===s.assignmentId)?.title}<br/><small>${s.content.slice(0,60)}</small><button class="btn-sm btn-green" onclick="openGradingModal('${s.id}')">Grade</button></div>`).join('')}</div>`;
+    window.openGradingModal = (subId) => {
+      const sub = submissions.find(s=>s.id===subId);
+      const assign = assignments.find(a=>a.id===sub.assignmentId);
+      openModal(`
+        <h3>Grade: ${sub.studentName}</h3>
+        <p><strong>Assignment:</strong> ${assign?.title}</p>
+        <p><strong>Answer:</strong> ${sub.content}</p>
+        <input type="number" id="gradeValue" placeholder="Score / ${assign?.totalPoints || 20}" />
+        <textarea id="gradeFeedbackTxt" placeholder="Feedback"></textarea>
+        <div style="margin-top:16px"><button class="btn-sm btn-green" onclick="saveGradeAndClose('${subId}', ${assign?.totalPoints || 20})">Save Grade</button></div>
+      `);
+    };
+    window.saveGradeAndClose = (subId, maxPoints) => {
+      const gradeVal = parseInt(document.getElementById("gradeValue")?.value);
+      const fb = document.getElementById("gradeFeedbackTxt")?.value;
+      const sub = submissions.find(s=>s.id===subId);
+      if(sub && !isNaN(gradeVal)) { sub.grade = gradeVal; sub.feedback = fb; sub.status = "graded"; showToast(`Graded: ${gradeVal}/${maxPoints}`); closeModal(); renderPageContent(); }
+      else showToast("Invalid score");
+    };
+  }
+  function renderGradingQueue(container) { renderTeacherSubmissions(container); }
+  function renderClassReports(container) { container.innerHTML = `<div class="stat-card">Class average: 76% • Top performer: MUGISHA Jean (84%)</div><div>⚡ Full analytics integrated with live grading.</div>`; }
+
+  // LOGIC: LOGIN
+  let loginRole = "student";
+  window.setLoginRole = (r) => { loginRole = r; document.querySelectorAll(".role-btn").forEach(btn=>btn.classList.remove("active")); document.getElementById( r==="student" ? "loginStudentBtn" : "loginTeacherBtn").classList.add("active"); };
+  window.handleLogin = () => {
+    const user = document.getElementById("loginUsername").value.trim();
+    const pass = document.getElementById("loginPassword").value.trim();
+    if (loginRole === "student" && user === "STU-001" && pass === "1234") { currentRole = "student"; currentUser = { id: "STU-001", name: "HAKIZIMANA Kevin", avatar: "👨‍🎓" }; localStorage.setItem("lms_user", JSON.stringify(currentUser)); localStorage.setItem("lms_role", "student"); showApp(); }
+    else if (loginRole === "teacher" && user === "TCH-001" && pass === "teacher123") { currentRole = "teacher"; currentUser = { id: "TCH-001", name: "Mrs . vestine", avatar: "👩‍🏫" }; localStorage.setItem("lms_user", JSON.stringify(currentUser)); localStorage.setItem("lms_role", "teacher"); showApp(); }
+    else alert("Invalid credentials. Use student: STU-001/1234 | teacher: TCH-001/teacher123");
+  };
+  function showApp() {
+    document.getElementById("loginContainer").style.display = "none";
+    document.getElementById("appDashboard").style.display = "block";
+    activePage = "dashboard";
+    renderDashboard();
+  }
+  window.logout = () => { localStorage.clear(); location.reload(); };
+  // check stored session
+  const storedRole = localStorage.getItem("lms_role");
+  const storedUser = localStorage.getItem("lms_user");
+  if (storedRole && storedUser) { currentRole = storedRole; currentUser = JSON.parse(storedUser); showApp(); }
+  else { document.getElementById("loginContainer").style.display = "flex"; document.getElementById("appDashboard").style.display = "none"; }
+</script>
+</body>
+</html>
